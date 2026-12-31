@@ -6,8 +6,6 @@ toc: false
 
 I'm Karl Belanger, a blind Linux administrator moving into DevOps. I'm looking for junior DevOps, Linux, and systems administration roles, and for digital accessibility positions. Before this, I spent 11 years as an accessibility analyst at the National Federation of the Blind.
 
-![Karl Belanger, head and shoulders, smiling](<Karl -1 trimmed beard.jpg>)
-
 ## Featured projects
 ![Intel NUC from my home lab](<Linux Computer-1.jpeg>)
 
