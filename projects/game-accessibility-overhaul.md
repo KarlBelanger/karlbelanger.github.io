@@ -6,6 +6,13 @@ toc: true
 toc_label: "Project sections"
 ---
 
+## Summary
+
+- **Problem:** The browser game Fundamental listed screen reader support that did not work reliably.
+- **My role:** I set priorities, made the design decisions, and did all screen reader testing; Claude Code wrote the code.
+- **Tools:** NVDA, JAWS, TalkBack, Git, GitHub, Claude Code.
+- **Result:** Pull request #25, adding keyboard and screen reader support. Submitted, not yet merged.
+
 ## Overview
 
 This project is a contribution to [Fundamental](https://awwhy.github.io/Fundamental/), a free browser-based idle/incremental game I play regularly. It's different from the rest of the projects on this site, which are infrastructure I own outright. Its [README](https://github.com/awWhy/Fundamental) lists screen reader support as a supported platform, but that claim wasn't true in practice. Support existed in patches, not as something a screen reader or keyboard-only player could rely on. This write-up covers the accessibility pass I did to close that gap: keyboard parity, screen reader support verified on actual assistive technology, and one interaction redesign that ended up affecting every player, not just the ones using AT.

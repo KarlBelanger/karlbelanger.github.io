@@ -3,12 +3,12 @@ title: "Recovering a Dead USB Drive"
 layout: single
 permalink: /projects/usb-drive-recovery/
 toc: true
-toc_label: "Usb Drive Recovery"
+toc_label: "USB Drive Recovery"
 ---
 
 ## Technical Summary
 
-This write-up covers how I diagnosed and temporarily recovered a 16GB USB flash drive that Windows could see but could not repair. Windows showed confusing information: the drive looked healthy in some places, but it also showed a 0B volume and would not let me run the clean operation. I switched to Fedora SilverBlue so I could test whether the drive could still accept lower-level writes. The eventual fix required working directly with the block device from an elevated Linux environment so the partition and filesystem changes actually stuck. The process gave me a better understanding of controller-reported state, raw disk access, and why Windows and Linux behave differently during this kind of recovery.
+This write-up covers how I diagnosed and temporarily recovered a 16GB USB flash drive that Windows could see but could not repair. Windows showed confusing information: the drive looked healthy in some places, but it also showed a 0B volume and would not let me run the clean operation. I switched to Fedora Silverblue so I could test whether the drive could still accept lower-level writes. The eventual fix required working directly with the block device from an elevated Linux environment so the partition and filesystem changes actually stuck. The process gave me a better understanding of controller-reported state, raw disk access, and why Windows and Linux behave differently during this kind of recovery.
 
 ## Introduction
 
@@ -18,30 +18,18 @@ As I began exploring Linux, I wanted a simple way to test different distribution
 
 Throughout this process, I used the following environments:
 
-## Troubleshooting Flow Summary
-
-Windows Disk Management -> DiskPart reports no read-only flag and "OK" status -> clean fails with access denied
-
-v
-
-Fedora SilverBlue dd test -> raw write to LBA0 succeeds
-
-v
-
-GNOME Disks appears to create and format the volume -> Windows still sees the same broken 0B volume
-
-v
-
-fdisk + mkfs.vfat report success -> changes do not persist after reconnecting
-
-v
-
-Elevated SilverBlue root shell -> partition table and filesystem writes sync correctly -> drive is usable again
-
 -   Windows 11, my primary OS, plus Balena Etcher, Disk Management, and DiskPart through PowerShell.
--   Fedora SilverBlue, the distro I had installed on the Linux box I used.
+-   Fedora Silverblue, the distro I had installed on the Linux box I used.
     -   GNOME Disks: the GUI tool I attempted.
     -   CLI tools: fdisk and mkfs, the tools that actually worked.
+
+## Troubleshooting Flow Summary
+
+1. Windows Disk Management and DiskPart report no read-only flag and an "OK" status, but clean fails with access denied.
+2. A raw dd write to LBA0 from Fedora Silverblue succeeds.
+3. GNOME Disks appears to create and format the volume, but Windows still sees the same broken 0B volume.
+4. fdisk and mkfs.vfat report success, but the changes do not persist after reconnecting.
+5. From an elevated Silverblue root shell, the partition table and filesystem writes sync correctly, and the drive is usable again.
 
 ## The Process
 
@@ -57,15 +45,15 @@ Rather than doing extensive Googling, I thought I would see if an AI could help 
 
 Once the simple diskpart\>clean command failed, I gathered more information using Get-Disk \| Format-List \* and detail disk and detail volume within DiskPart. Everything came back as healthy. The disk was set up with an MBR, but it showed no partitions and only the one 0B volume I had identified earlier. Finally, I ran "wmic diskdrive get status,model,size" for one last check that the controller was reporting things correctly. This also showed the status as OK and reported the correct size. After confirming all the information listed above, Copilot recommended that I switch to Linux because it could handle the drive better than Windows.
 
-## Working with Fedora SilverBlue: The Process That Eventually Fixed It
+## Working with Fedora Silverblue: The Process That Eventually Fixed It
 
-After all the Windows commands went nowhere, I decided to attempt the fix with Linux, specifically Fedora SilverBlue, which was the version I had installed at the time. This would go on to cause its own issues because of the immutable nature of the distribution. I first ran sudo dd if=/dev/zero of=/dev/sda bs=512 count=1 to see if dd could write to the disk. It worked, so I knew the disk was not totally dead.
+After all the Windows commands went nowhere, I decided to attempt the fix with Linux, specifically Fedora Silverblue, which was the version I had installed at the time. This would go on to cause its own issues because of the immutable nature of the distribution. I first ran sudo dd if=/dev/zero of=/dev/sda bs=512 count=1 to see if dd could write to the disk. It worked, so I knew the disk was not totally dead.
 
 ### First pass with Gnome Disks
 
 I first started by using GNOME's Disks utility. The volume creation and formatting steps all appeared to work perfectly. The system said the volume was created, the drive was formatted, and everything worked just fine. However, after unplugging the drive and putting it back into my Windows machine, nothing was resolved. Everything looked the same, with the one 0B volume that Windows could not do anything with. After the GNOME Disks failure, I went to the terminal to try things the manual way.
 
-Looking back, this is where SilverBlue may have complicated the troubleshooting. Because SilverBlue is built around an immutable base system, some changes that look successful in a desktop utility do not always behave the way I would expect from a more traditional Linux install. At this point, I did not know whether the tool had failed, the drive had ignored the write, or SilverBlue's permissions model was getting in the way, so I moved to the terminal to get more direct control over what was being written.
+Looking back, this is where Silverblue may have complicated the troubleshooting. Because Silverblue is built around an immutable base system, some changes that look successful in a desktop utility do not always behave the way I would expect from a more traditional Linux install. At this point, I did not know whether the tool had failed, the drive had ignored the write, or Silverblue's permissions model was getting in the way, so I moved to the terminal to get more direct control over what was being written.
 
 ### First pass with the command line
 
@@ -89,7 +77,7 @@ Two observations from the process made the failure pattern clear: "The disk show
 
 ### The Solution: An Elevated Environment
 
-I went back to my SilverBlue machine and ran sudo -E bash. This put me in an elevated root environment. Then, I ran the same commands as before. This time, the changes synced to the disk properly, and when I plugged it back into my Windows machine, I had a working 16GB flash drive.
+I went back to my Silverblue machine and ran sudo -E bash. This put me in an elevated root environment. Then, I ran the same commands as before. This time, the changes synced to the disk properly, and when I plugged it back into my Windows machine, I had a working 16GB flash drive.
 
 ## Root Cause Analysis
 
@@ -111,10 +99,10 @@ Based on everything I saw, the most likely issue was either a degraded controlle
 | DiskPart                    | Inspected disk flags, volume state, and attempted a clean operation.         | Reported no read-only flag and a healthy controller state, but still failed with access denied.                      |
 | PowerShell storage commands | Collected additional disk and controller details.                            | Confirmed that Windows was receiving contradictory information: an OK device status alongside an unusable 0B volume. |
 | dd                          | Tested whether Linux could write directly to the first sector of the device. | Confirmed the drive was not completely dead and that raw block access could still reach the hardware.                |
-| GNOME Disks                 | Attempted a GUI-based volume creation and format.                            | Appeared successful but did not persist changes, which helped reveal the SilverBlue environment issue.               |
+| GNOME Disks                 | Attempted a GUI-based volume creation and format.                            | Appeared successful but did not persist changes, which helped reveal the Silverblue environment issue.               |
 | fdisk                       | Rebuilt the MBR partition table and created a new primary partition.         | Provided manual control over the disk layout once the command was run from the right environment.                    |
 | mkfs.vfat                   | Created a FAT32 filesystem on the new partition.                             | Made the recovered drive readable by Windows after the partition changes actually synced.                            |
-| SilverBlue root shell       | Ran the recovery commands from an explicitly elevated environment.           | Allowed the partition and filesystem writes to persist to hardware.                                                  |
+| Silverblue root shell       | Ran the recovery commands from an explicitly elevated environment.           | Allowed the partition and filesystem writes to persist to hardware.                                                  |
 
 ## Lessons Learned
 
@@ -122,4 +110,4 @@ The biggest lesson from this repair was that a success message does not always m
 
 ## Conclusion
 
-In the end, this started as a cheap USB drive that failed after only a small amount of ISO writing, which reinforced how fragile low-end flash media can be when it is used over and over for boot drives. It also showed me a real difference between Windows and Linux for this kind of problem. Windows could see the device and report useful information, but Linux gave me a way to test and rewrite parts of the disk that Windows would not touch. SilverBlue also introduced me to some of the complications that can come from using an immutable distro, especially when a GUI tool looks like it worked but the changes do not actually persist. After the recovery, I wrote a Zorin ISO to the drive as a test; the write completed, but the USB still failed to boot. That confirmed this was only a patch, not a true fix, and that the drive was more useful as a troubleshooting lesson than as reliable hardware.
+In the end, this started as a cheap USB drive that failed after only a small amount of ISO writing, which reinforced how fragile low-end flash media can be when it is used over and over for boot drives. It also showed me a real difference between Windows and Linux for this kind of problem. Windows could see the device and report useful information, but Linux gave me a way to test and rewrite parts of the disk that Windows would not touch. Silverblue also introduced me to some of the complications that can come from using an immutable distro, especially when a GUI tool looks like it worked but the changes do not actually persist. After the recovery, I wrote a Zorin ISO to the drive as a test; the write completed, but the USB still failed to boot. That confirmed this was only a patch, not a true fix, and that the drive was more useful as a troubleshooting lesson than as reliable hardware.

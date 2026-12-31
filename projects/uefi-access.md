@@ -6,6 +6,13 @@ toc: true
 toc_label: "Article sections"
 ---
 
+## Summary
+
+- **Problem:** Blind users cannot independently use UEFI firmware settings.
+- **My role:** I started the initiative, set the requirements, and tested; a contracted developer designed and wrote the program.
+- **Tools:** C# on .NET 8, Windows UI Automation, NVDA, Narrator.
+- **Result:** A released, open-source prototype that changes the boot order on the Dell OptiPlex 7020.
+
 For more than 40 years, access to computers has grown by leaps and bounds. Unfortunately, over all that time, very little work has been done on one specific part of modern computing, one that is on every computer in use today and that loads before any operating system. The Unified Extensible Firmware Interface (UEFI) is the software that decides which operating system boots, controls which hardware is enabled at the system level, adjusts fan and CPU settings, and more. It replaces the older Basic Input/Output System (BIOS). Software built into a computer's hardware like this is often called firmware. This interface has no built-in accessibility, and ways to change its settings from within the operating system are very limited. The lack of accessibility has serious implications for all blind computer users. Because building a screen reader into UEFI itself is so difficult, as discussed below, I have started an initiative called UEFI-Access. Its first goal is a program that gives blind users an accessible way to reach UEFI settings from within the operating system.
 
 The first version of that program is now available. UEFI-Access is a free, open-source Windows program that lets blind users read their computer's UEFI settings with a screen reader and safely change the boot order. The rest of this article explains how it works and where it is headed. The code is available in the [UEFI-Access repository on GitHub](https://github.com/KarlBelanger/UEFI-Access), and you can follow the project in the [UEFI Accessibility Project group on LinkedIn](https://www.linkedin.com/groups/38470006/). The project welcomes contributors, as described at the end of this article.
